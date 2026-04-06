@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Currículo Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none; }
+            .print-only { display: block !important; }
+            body { background: white; }
+            .cv-preview { border: none; box-shadow: none; width: 100%; margin: 0; }
+        }
+        .cv-preview { min-height: 29.7cm; background: white; }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <div class="container mx-auto py-10 px-4 no-print">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-blue-800">Gerador de Currículo</h1>
+            <p class="text-gray-600">Preencha os campos abaixo e gere seu PDF na hora.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <div class="flex mb-6 border-b">
+                    <button onclick="showStep(1)" class="py-2 px-4 font-semibold border-b-2 border-blue-500">Dados Pessoais</button>
+                    <button onclick="showStep(2)" class="py-2 px-4 font-semibold text-gray-500">Profissional</button>
+                </div>
+
+                <form id="cvForm">
+                    <div id="step1" class="step-content active space-y-4">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden border-2 border-dashed border-gray-400" id="photoPreviewBox">
+                                <span class="text-xs text-gray-500">Sem Foto</span>
+                            </div>
+                            <input type="file" id="photoInput" accept="image/*" class="text-sm">
+                        </div>
+
+                        <input type="text" placeholder="Nome Completo" id="nome" class="w-full p-2 border rounded" oninput="updateCV()">
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="date" id="nascimento" class="p-2 border rounded" oninput="updateCV()">
+                            <select id="sexo" class="p-2 border rounded" onchange="updateCV()">
+                                <option value="">Sexo</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Feminino">Feminino</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" placeholder="Naturalidade" id="naturalidade" class="p-2 border rounded" oninput="updateCV()">
+                            <input type="text" placeholder="Estado Civil" id="estadoCivil" class="p-2 border rounded" oninput="updateCV()">
+                        </div>
+                        <input type="text" placeholder="Filiação (Ex: Pai e Mãe)" id="filiacao" class="w-full p-2 border rounded" oninput="updateCV()">
+                        <div class="grid grid-cols-2 gap-4">
+                            <select id="temFilhos" class="p-2 border rounded" onchange="updateCV()">
+                                <option value="Não">Tem filhos? Não</option>
+                                <option value="Sim">Tem filhos? Sim</option>
+                            </select>
+                            <input type="text" placeholder="CPF/CNPJ" id="documento" class="p-2 border rounded" oninput="updateCV()">
+                        </div>
+                        <hr>
+                        <input type="email" placeholder="E-mail" id="email" class="w-full p-2 border rounded" oninput="updateCV()">
+                        <input type="text" placeholder="Telefone" id="telefone" class="w-full p-2 border rounded" oninput="updateCV()">
+                        <input type="text" placeholder="CEP" id="cep" class="w-full p-2 border rounded" oninput="updateCV()">
+                        <input type="text" placeholder="Endereço Completo" id="endereco" class="w-full p-2 border rounded" oninput="updateCV()">
+                    </div>
+
+                    <div id="step2" class="step-content space-y-4">
+                        <textarea placeholder="Objetivo Profissional" id="objetivo" class="w-full p-2 border rounded h-20" oninput="updateCV()"></textarea>
+                        <textarea placeholder="Resumo Profissional" id="resumo" class="w-full p-2 border rounded h-24" oninput="updateCV()"></textarea>
+                        <textarea placeholder="Formação Acadêmica" id="formacao" class="w-full p-2 border rounded h-24" oninput="updateCV()"></textarea>
+                        <textarea placeholder="Cargos Anteriores (Experiência)" id="experiencia" class="w-full p-2 border rounded h-32" oninput="updateCV()"></textarea>
+                        <input type="text" placeholder="Idiomas (Ex: Inglês Avançado)" id="idiomas" class="w-full p-2 border rounded" oninput="updateCV()">
+                        <textarea placeholder="Competências e Habilidades" id="competencias" class="w-full p-2 border rounded h-24" oninput="updateCV()"></textarea>
+                    </div>
+
+                    <button type="button" onclick="window.print()" class="mt-6 w-full bg-green-600 text-white font-bold py-3 rounded hover:bg-green-700 transition">
+                        BAIXAR CURRÍCULO (PDF)
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white shadow-2xl p-8 cv-preview text-gray-800 border" id="cvPrintArea">
+                <div class="flex justify-between items-start border-b-2 border-blue-800 pb-4 mb-6">
+                    <div>
+                        <h2 id="viewNome" class="text-3xl font-bold text-blue-900 uppercase">Seu Nome Aqui</h2>
+                        <p id="viewDadosPessoais" class="text-sm mt-1"></p>
+                        <p id="viewContato" class="text-sm italic"></p>
+                    </div>
+                    <img id="viewFoto" src="" class="w-32 h-32 object-cover border-2 border-blue-800 hidden">
+                </div>
+
+                <div class="space-y-6">
+                    <section>
+                        <h3 class="font-bold text-blue-800 border-b">OBJETIVO</h3>
+                        <p id="viewObjetivo" class="text-sm mt-1 whitespace-pre-line"></p>
+                    </section>
+                    
+                    <section>
+                        <h3 class="font-bold text-blue-800 border-b">RESUMO PROFISSIONAL</h3>
+                        <p id="viewResumo" class="text-sm mt-1 whitespace-pre-line"></p>
+                    </section>
+
+                    <section>
+                        <h3 class="font-bold text-blue-800 border-b">FORMAÇÃO ACADÊMICA</h3>
+                        <p id="viewFormacao" class="text-sm mt-1 whitespace-pre-line"></p>
+                    </section>
+
+                    <section>
+                        <h3 class="font-bold text-blue-800 border-b">EXPERIÊNCIA PROFISSIONAL</h3>
+                        <p id="viewExperiencia" class="text-sm mt-1 whitespace-pre-line"></p>
+                    </section>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <section>
+                            <h3 class="font-bold text-blue-800 border-b">IDIOMAS</h3>
+                            <p id="viewIdiomas" class="text-sm mt-1"></p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-blue-800 border-b">COMPETÊNCIAS</h3>
+                            <p id="viewCompetencias" class="text-sm mt-1 whitespace-pre-line"></p>
+                        </section>
+                    </div>
+
+                    <section class="text-[10px] text-gray-400 pt-10">
+                        <p>Documento: <span id="viewDoc"></span> | Naturalidade: <span id="viewNat"></span> | Filiação: <span id="viewFil"></span></p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Troca de abas
+        function showStep(step) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+        }
+
+        // Upload de Foto
+        const photoInput = document.getElementById('photoInput');
+        photoInput.addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const img = document.getElementById('viewFoto');
+                img.src = reader.result;
+                img.classList.remove('hidden');
+                document.getElementById('photoPreviewBox').innerHTML = `<img src="${reader.result}" class="w-full h-full object-cover">`;
+            }
+            reader.readAsDataURL(e.target.files[0]);
+        });
+
+        // Atualização em Tempo Real
+        function updateCV() {
+            const fields = [
+                'nome', 'nascimento', 'sexo', 'naturalidade', 'filiacao', 
+                'estadoCivil', 'temFilhos', 'email', 'telefone', 'endereco', 
+                'cep', 'documento', 'resumo', 'formacao', 'experiencia', 
+                'idiomas', 'competencias', 'objetivo'
+            ];
+
+            fields.forEach(field => {
+                const val = document.getElementById(field).value;
+                const view = document.getElementById('view' + field.charAt(0).toUpperCase() + field.slice(1));
+                if (view) view.innerText = val;
+            });
+
+            // Formatação especial para o cabeçalho
+            const nasc = document.getElementById('nascimento').value;
+            const civil = document.getElementById('estadoCivil').value;
+            const filhos = document.getElementById('temFilhos').value;
+            
+            document.getElementById('viewDadosPessoais').innerText = 
+                `${nasc ? 'Nasc: ' + nasc : ''} | ${civil} | Filhos: ${filhos}`;
+            
+            document.getElementById('viewContato').innerText = 
+                `${document.getElementById('email').value} | ${document.getElementById('telefone').value} \n ${document.getElementById('endereco').value} ${document.getElementById('cep').value}`;
+            
+            // Campos de rodapé/detalhes
+            document.getElementById('viewDoc').innerText = document.getElementById('documento').value;
+            document.getElementById('viewNat').innerText = document.getElementById('naturalidade').value;
+            document.getElementById('viewFil').innerText = document.getElementById('filiacao').value;
+        }
+    </script>
+</body>
+</html>
